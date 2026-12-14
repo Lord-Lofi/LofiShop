@@ -1,6 +1,6 @@
 # LofiShop
 
-A powerful, configurable shop plugin for Paper 1.21.x — built as a feature-complete alternative to UltimateShop.
+A powerful, configurable shop plugin for Paper 26.4 — built as a feature-complete alternative to UltimateShop.
 
 ## Features
 
@@ -26,7 +26,8 @@ A powerful, configurable shop plugin for Paper 1.21.x — built as a feature-com
 
 | Dependency | Required |
 |---|---|
-| [Paper](https://papermc.io) 1.21.x | Yes |
+| [Paper](https://papermc.io) 26.4 | Yes |
+| Java 25 | Yes |
 | [Vault](https://www.spigotmc.org/resources/vault.34315/) | Yes |
 | [EssentialsX](https://essentialsx.net) (or another Vault economy) | Yes |
 | [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | No |
