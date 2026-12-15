@@ -16,7 +16,7 @@ env:
   # LofiBox isn't published to a Maven repository, so CI builds and installs it first.
   # Pinned to a tag so LofiShop's build doesn't change when LofiBox's main branch moves.
   # Update this together with the LofiBox version in pom.xml.
-  LOFIBOX_REF: "1.6.0"
+  LOFIBOX_REF: "1.7.0"
 
 jobs:
   check:
