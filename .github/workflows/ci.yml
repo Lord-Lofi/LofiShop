@@ -1,11 +1,12 @@
 # Builds LofiShop on every pull request and every push to main.
-# The job name "build" is the required status check (apply-baseline.sh --check build).
-name: Build
+# The job name "check" is the required status check in the "main – review" ruleset,
+# so keep the job name, or pass --check NAME to apply-baseline.sh.
+name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -18,11 +19,10 @@ env:
   LOFIBOX_REF: "1.7.0"
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Check out LofiShop
+      - name: Check out the code
         uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -45,7 +45,7 @@ jobs:
       - name: Install LofiBox into the local Maven repository
         run: mvn -B -ntp -f .deps/LofiBox/pom.xml install -DskipTests
 
-      - name: Build LofiShop
+      - name: Build
         run: mvn -B -ntp package
 
       - name: Upload the plugin JAR
