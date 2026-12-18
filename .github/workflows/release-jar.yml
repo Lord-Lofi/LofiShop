@@ -1,0 +1,85 @@
+# Builds the plugin JAR for a release tag and attaches it to that release.
+#
+# Runs by itself when a release is published. For an existing tag (such as an
+# older release), run it by hand: Actions → Release JAR → Run workflow, and
+# enter the tag. Attaching works for published and draft releases; if the tag
+# has no release yet, the JAR is kept as this run's artifact instead.
+#
+# LofiBox isn't published to a Maven repository, so the LofiBox version named
+# in the tag's pom.xml is built and installed first (from LofiBox's tag of the
+# same name).
+name: Release JAR
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build, for example 1.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # attach the JAR to the release
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Read the Java and LofiBox versions from pom.xml
+        id: pom
+        run: |
+          java=$(sed -n 's:.*<java.version>\([0-9][0-9]*\)</java.version>.*:\1:p' pom.xml | head -n 1)
+          lofibox=$(sed -n '/<artifactId>LofiBox<\/artifactId>/{n;s:.*<version>\([^<]*\)</version>.*:\1:p;}' pom.xml | head -n 1)
+          if [ -z "$lofibox" ]; then echo "No LofiBox version found in pom.xml" >&2; exit 1; fi
+          echo "java=${java:-25}" >> "$GITHUB_OUTPUT"
+          echo "lofibox=$lofibox" >> "$GITHUB_OUTPUT"
+
+      - name: Check out LofiBox ${{ steps.pom.outputs.lofibox }}
+        uses: actions/checkout@v7
+        with:
+          repository: Lord-Lofi/LofiBox
+          ref: refs/tags/${{ steps.pom.outputs.lofibox }}
+          path: .deps/LofiBox
+          persist-credentials: false
+
+      - name: Set up Java ${{ steps.pom.outputs.java }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ steps.pom.outputs.java }}
+          cache: maven
+
+      - name: Install LofiBox into the local Maven repository
+        run: mvn -B -ntp -f .deps/LofiBox/pom.xml install -DskipTests
+
+      - name: Build
+        run: mvn -B -ntp package
+
+      - name: Upload the JAR as an artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: LofiShop-${{ env.TAG }}
+          path: target/LofiShop-*.jar
+          if-no-files-found: error
+
+      - name: Attach the JAR to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" target/LofiShop-*.jar --clobber --repo "$GITHUB_REPOSITORY"
+            echo "Attached the JAR to release $TAG."
+          else
+            echo "No release for $TAG yet. The JAR is in this run's artifacts."
+          fi
