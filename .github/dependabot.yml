@@ -6,6 +6,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # The Paper API is updated by hand with each Minecraft release, so
+    # Dependabot doesn't open pull requests for its new builds.
+    ignore:
+      - dependency-name: "io.papermc.paper:paper-api"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
