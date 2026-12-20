@@ -21,6 +21,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # Maven 3.9 remote repository filter: each repository with a file in .mvn/rrf
+  # is only asked for the groups listed there, so an outage at one repository
+  # (such as PlaceholderAPI's) can't fail resolving anything else.
+  MAVEN_ARGS: -Daether.remoteRepositoryFilter.groupId.basedir=${{ github.workspace }}/.mvn/rrf
+
 jobs:
   submit:
     runs-on: ubuntu-latest

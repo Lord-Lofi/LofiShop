@@ -1,0 +1,6 @@
+# Maven remote repository filter for the repository with id "placeholderapi"
+# in pom.xml: Maven only asks it for these groups. Used by CI through
+# MAVEN_ARGS; to use it locally, add
+#   -Daether.remoteRepositoryFilter.groupId.basedir=$PWD/.mvn/rrf
+# https://maven.apache.org/resolver/remote-repository-filtering.html
+me.clip
