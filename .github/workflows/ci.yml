@@ -13,6 +13,11 @@ permissions:
   contents: read
 
 env:
+  # Maven 3.9 remote repository filter: each repository with a file in .mvn/rrf
+  # is only asked for the groups listed there, so an outage at one repository
+  # (such as PlaceholderAPI's) can't fail resolving anything else.
+  MAVEN_ARGS: -Daether.remoteRepositoryFilter.groupId.basedir=${{ github.workspace }}/.mvn/rrf
+
   # LofiBox isn't published to a Maven repository, so CI builds and installs it first.
   # Pinned to a tag so LofiShop's build doesn't change when LofiBox's main branch moves.
   # Update this together with the LofiBox version in pom.xml.
